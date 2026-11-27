@@ -1,5 +1,9 @@
 name: Validate plugin
-on: [push, pull_request, workflow_dispatch]
+on:
+  push:
+    paths-ignore: ['**.md', 'store.png', 'publishing/**', '.github/workflows/store-image.yml']
+  pull_request:
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
@@ -26,7 +30,7 @@ jobs:
       - run: sudo apt-get update -qq && sudo apt-get install -y libsdl2-dev python3-venv
       - run: python3 catalog/tools/preview.py --setup
       - run: SDL_VIDEODRIVER=dummy python3 catalog/tools/preview.py plugin --strict
-      - run: SDL_VIDEODRIVER=dummy python3 catalog/tools/store_image.py plugin
+      - run: SDL_VIDEODRIVER=dummy python3 catalog/tools/store_image.py plugin --from plugin/.preview
       - uses: actions/upload-artifact@v4
         if: always()
         with:

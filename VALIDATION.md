@@ -24,3 +24,9 @@ python3 ../tessera-plugins/tools/store_image.py .
 ~~~
 
 Inspect the generated store.png, include it in the release commit and replace pending hardware results with measured results. Review flash and memory estimates against the firmware build. Keep the issue tracker enabled. Match the tag and changelog to the manifest version, then create a GitHub release. Submit the prepared publishing/community/utility_stats.yaml as community/utility_stats.yaml in MaxGramser/tessera-plugins from the maintainer account. The catalog follows subsequent releases.
+
+## Test results for 0.1.0
+
+The official catalog check and host regression tests passed on GitHub. A private local replay exercised the tile with eight daily intervals from each of nine real Home Assistant meter statistics. Public test fixtures are synthetic.
+
+The official strict preview built all four reference screen profiles. The catalog image comes from the simulator. After a green validation run, the maintainer can use **Actions → Import verified store image** with its run ID to copy its image into the repository. Physical comparisons remain pending.

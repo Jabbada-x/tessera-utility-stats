@@ -1,0 +1,51 @@
+// Host double for the small portion of Tessera used by the tile.
+#pragma once
+#include <ArduinoJson.h>
+#include <deque>
+#include <functional>
+#include <string>
+#include <ctime>
+struct lv_obj_t { std::string text; int x=0,y=0,w=0,h=0; bool hidden=false; };
+inline std::deque<lv_obj_t> objects;
+constexpr int LV_OBJ_FLAG_HIDDEN=1;
+inline void lv_obj_set_width(lv_obj_t *o,int w){o->w=w;}
+inline void lv_obj_set_y(lv_obj_t *o,int y){o->y=y;}
+inline void lv_obj_set_size(lv_obj_t *o,int w,int h){o->w=w;o->h=h;}
+inline void lv_obj_set_pos(lv_obj_t *o,int x,int y){o->x=x;o->y=y;}
+inline void lv_obj_clear_flag(lv_obj_t *o,int){o->hidden=false;}
+inline void lv_obj_add_flag(lv_obj_t *o,int){o->hidden=true;}
+namespace theme { enum Role {INK,MUTED,ACCENT}; }
+namespace tessera {
+using Text=std::string;
+enum class Font {VALUE,HEADLINE,TITLE,BODY};
+enum class Tone {NORMAL};
+struct TileContext {lv_obj_t *parent;int width,height;uint8_t columns,rows;const char *name;JsonObjectConst options;};
+struct Tile {virtual ~Tile()=default; virtual void create(const TileContext&)=0; virtual void on_tick(uint32_t)=0; virtual void on_theme()=0;};
+struct Plugin {
+  virtual void on_message(JsonObjectConst)=0;
+  std::function<Tile*()> make;
+  void add_tile(const char*,std::function<Tile*()> f){make=f;}
+  const char *text(const char *k) const{return k;}
+};
+inline uint32_t clock_value=0, serial=0;
+inline JsonDocument request;
+inline uint32_t send(Plugin*,JsonObjectConst r){ request.set(r); return ++serial; }
+inline uint32_t epoch(){return clock_value;}
+struct LocalTime{int year,month,day;};
+inline LocalTime local_time(time_t t){auto d=*localtime(&t);return {1900+d.tm_year,1+d.tm_mon,d.tm_mday};}
+inline int days_from_today(time_t t){
+  auto day=[](time_t n){auto d=*localtime(&n);d.tm_hour=d.tm_min=d.tm_sec=0;return timegm(&d)/86400;};
+  return int(day(t)-day(clock_value));
+}
+namespace ui {
+inline int px(int n){return n;}
+inline int line_height(Font f){return f==Font::VALUE?32:16;}
+inline int text_width(const std::string &s,Font f){return int(s.size())*line_height(f)/2;}
+inline lv_obj_t *label(lv_obj_t*,Font,theme::Role){return &objects.emplace_back();}
+inline lv_obj_t *block(lv_obj_t*,theme::Role){return &objects.emplace_back();}
+inline void set_color(lv_obj_t*,theme::Role){}
+inline void set_fill(lv_obj_t*,Tone,theme::Role){}
+inline void set_text(lv_obj_t *o,const std::string &s){o->text=s;}
+inline void set_font(lv_obj_t*,Font){}
+}
+}

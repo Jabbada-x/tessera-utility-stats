@@ -1,0 +1,21 @@
+time_zone: Europe/Berlin
+tiles:
+  - tile: daily
+    name: Water today
+    options: {source: water}
+    sizes: [2x2, 2x3, full]
+commands:
+  energy/get_prefs:
+    energy_sources: [{type: water, stat_energy_from: sensor.water}]
+  recorder/get_statistics_metadata:
+    - {statistic_id: sensor.water, has_sum: true, display_unit_of_measurement: m³}
+  recorder/statistics_during_period:
+    sensor.water:
+      - {start: "{epoch-7d}", change: 0.32}
+      - {start: "{epoch-6d}", change: 0.43}
+      - {start: "{epoch-5d}", change: 0.24}
+      - {start: "{epoch-4d}", change: 0}
+      - {start: "{epoch-3d}", change: 0.39}
+      - {start: "{epoch-2d}", change: 0.28}
+      - {start: "{epoch-1d}", change: 0.57}
+      - {start: "{epoch-0d}", change: 0.16}

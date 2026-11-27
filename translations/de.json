@@ -1,0 +1,39 @@
+{
+  "_meta": {
+    "name": "Deutsch"
+  },
+  "app": {
+    "import": "Netzbezug",
+    "export": "Einspeisung",
+    "home": "Hausverbrauch",
+    "solar": "PV-Ertrag",
+    "charge": "Akkuladung",
+    "discharge": "Akkuentladung",
+    "gas": "Gas",
+    "water": "Wasser",
+    "name": "Verbrauchsstatistik",
+    "summary": "Tageswerte für Strom, PV, Gas und Wasser mit Sieben-Tage-Vergleich.",
+    "example": "Wasser · 0,24 m³",
+    "source": "Dashboard-Quelle",
+    "manual": "Statistik-ID (optional)",
+    "hint": "Wählt einen einzelnen Zähler ausdrücklich aus, auch eine externe Statistik."
+  },
+  "screen": {
+    "import": "Netzbezug",
+    "export": "Einspeisung",
+    "home": "Hausverbrauch",
+    "solar": "PV-Ertrag",
+    "charge": "Akkuladung",
+    "discharge": "Akkuentladung",
+    "gas": "Gas",
+    "water": "Wasser",
+    "today": "Heute",
+    "yesterday": "Gestern",
+    "week": "Letzte 7 Tage",
+    "loading": "Lädt",
+    "missing": "Zähler wählen",
+    "error": "Quelle prüfen",
+    "nodata": "Keine Daten",
+    "many": "Statistik-ID angeben"
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "_meta": {
+    "name": "English"
+  },
+  "app": {
+    "import": "Grid import",
+    "export": "Grid export",
+    "home": "Home use",
+    "solar": "Solar yield",
+    "charge": "Battery charge",
+    "discharge": "Battery discharge",
+    "gas": "Gas",
+    "water": "Water",
+    "name": "Utility statistics",
+    "summary": "Daily electricity, solar, gas and water totals with a seven-day comparison.",
+    "example": "Water · 0.24 m³",
+    "source": "Dashboard source",
+    "manual": "Statistic ID (optional)",
+    "hint": "Selects one meter explicitly, including external statistics."
+  },
+  "screen": {
+    "import": "Grid import",
+    "export": "Grid export",
+    "home": "Home use",
+    "solar": "Solar yield",
+    "charge": "Battery charge",
+    "discharge": "Battery discharge",
+    "gas": "Gas",
+    "water": "Water",
+    "today": "Today",
+    "yesterday": "Yesterday",
+    "week": "Last 7 days",
+    "loading": "Loading",
+    "missing": "Select a meter",
+    "error": "Check source",
+    "nodata": "No data",
+    "many": "Enter statistic ID"
+  }
+}

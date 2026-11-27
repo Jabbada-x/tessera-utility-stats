@@ -1,0 +1,26 @@
+# Validation and publication
+
+1. Run the official catalog check and the host tests below. The latter exercise the plugin C++ with ArduinoJson 7.4.2 and a small Tessera transport/display double. They cover different units, routing replies to multiple tiles, a deleted tile, ambiguous or missing sources, a retry, legacy grid configuration, chart gaps and a 25-hour local day.
+2. Run the official simulator in light and dark and inspect its report and rendered tiles. Use the fixture in preview.yaml. Confirm compact and tall layouts, missing intervals and large readings. Record warnings and correct layout defects.
+3. Install from the repository link in Tessera. Start with one display and allow the build to finish. Check today, yesterday and seven dates against the same individual meter, unit and time zone in Home Assistant. Repeat with solar, grid, gas and water, including a second meter of one kind. Check reconnection and the first hour after midnight.
+4. Record actual board, Tessera version, build result, date and visual result here and in README. Previous tests of another plugin do not verify this one.
+
+| Physical board | Build / installation | Values and light / dark |
+|---|---|---|
+| Guition 4 inch | Pending | Pending |
+| Guition 7 inch | Pending | Pending |
+| Guition 10 inch | Pending | Pending |
+
+## Commands
+
+From the repository root, with the official tessera-plugins checkout alongside it:
+
+~~~sh
+python3 ../tessera-plugins/tools/check.py .
+bash tests/run.sh
+python3 ../tessera-plugins/tools/preview.py --setup
+python3 ../tessera-plugins/tools/preview.py . --strict
+python3 ../tessera-plugins/tools/store_image.py .
+~~~
+
+Inspect the generated store.png, include it in the release commit and replace pending hardware results with measured results. Review flash and memory estimates against the firmware build. Keep the issue tracker enabled. Match the tag and changelog to the manifest version, then create a GitHub release. Submit the prepared publishing/community/utility_stats.yaml as community/utility_stats.yaml in MaxGramser/tessera-plugins from the maintainer account. The catalog follows subsequent releases.

@@ -1,0 +1,55 @@
+id: utility_stats
+version: 0.1.0
+api: '0.10'
+icon: chart-bar
+maintainer: Jabbada-x
+license: MIT
+stage: beta
+topics:
+- energy
+- home
+attributes:
+- ai-developed
+boards: any
+flash_kb: 24
+permissions:
+  ha_commands:
+  - energy/get_prefs
+  - recorder/get_statistics_metadata
+  - recorder/statistics_during_period
+tiles:
+- id: daily
+  name: name
+  icon: chart-bar
+  sizes:
+    min: 2x2
+    max: 9x9
+    full: true
+  memory: 2048
+  example: example
+  options:
+  - id: source
+    kind: choice
+    label: source
+    default: import
+    choices:
+    - value: import
+      label: import
+    - value: export
+      label: export
+    - value: home
+      label: home
+    - value: solar
+      label: solar
+    - value: charge
+      label: charge
+    - value: discharge
+      label: discharge
+    - value: gas
+      label: gas
+    - value: water
+      label: water
+  - id: statistic
+    kind: text
+    label: manual
+    hint: hint

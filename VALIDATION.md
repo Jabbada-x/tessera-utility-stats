@@ -30,3 +30,7 @@ Inspect the generated store.png, include it in the release commit and replace pe
 The official catalog check and host regression tests passed on GitHub. A private local replay exercised the tile with eight daily intervals from each of nine real Home Assistant meter statistics. Public test fixtures are synthetic.
 
 The official strict preview built all four reference screen profiles. The catalog image comes from the simulator. After a green validation run, the maintainer can use **Actions → Import verified store image** with its run ID to copy its image into the repository. Physical comparisons remain pending.
+
+## 0.2.0 field feedback
+
+The first physical test of 0.1.0 confirmed water, battery charge and discharge. Grid readings arrived in Wh. Multiple PV and gas meters and a calculated house balance are covered in 0.2.0. Board, Tessera version and physical retest of 0.2.0 are pending.

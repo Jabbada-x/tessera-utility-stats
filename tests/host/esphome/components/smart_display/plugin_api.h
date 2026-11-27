@@ -14,13 +14,13 @@ inline void lv_obj_set_size(lv_obj_t *o,int w,int h){o->w=w;o->h=h;}
 inline void lv_obj_set_pos(lv_obj_t *o,int x,int y){o->x=x;o->y=y;}
 inline void lv_obj_clear_flag(lv_obj_t *o,int){o->hidden=false;}
 inline void lv_obj_add_flag(lv_obj_t *o,int){o->hidden=true;}
-namespace theme { enum Role {INK,MUTED,ACCENT}; }
+namespace theme { enum Role {INK,MUTED,ACCENT,CARD}; }
 namespace tessera {
 using Text=std::string;
 enum class Font {VALUE,HEADLINE,TITLE,BODY};
-enum class Tone {NORMAL};
+enum class Tone {NORMAL,GOOD,BUSY,ALERT};
 struct TileContext {lv_obj_t *parent;int width,height;uint8_t columns,rows;const char *name;JsonObjectConst options;};
-struct Tile {virtual ~Tile()=default; virtual void create(const TileContext&)=0; virtual void on_tick(uint32_t)=0; virtual void on_theme()=0;};
+struct Tile {virtual ~Tile()=default; virtual void create(const TileContext&)=0; virtual void on_tick(uint32_t)=0; virtual void on_tap(){} virtual void on_theme()=0;};
 struct Plugin {
   virtual void on_message(JsonObjectConst)=0;
   std::function<Tile*()> make;
@@ -49,3 +49,15 @@ inline void set_text(lv_obj_t *o,const std::string &s){o->text=s;}
 inline void set_font(lv_obj_t*,Font){}
 }
 }
+struct lv_point_precise_t {int x=0,y=0;};
+inline lv_obj_t *lv_line_create(lv_obj_t*){return &objects.emplace_back();}
+inline void lv_line_set_points(lv_obj_t*,lv_point_precise_t*,int){}
+inline void lv_obj_set_style_line_color(lv_obj_t*,int,int){}
+inline void lv_obj_set_style_line_width(lv_obj_t*,int,int){}
+inline void lv_obj_set_style_text_align(lv_obj_t*,int,int){}
+constexpr int LV_TEXT_ALIGN_CENTER=0, LV_OBJ_FLAG_CLICKABLE=2;
+namespace tessera { inline lv_point_precise_t tap_point(){return {0,0};} }
+namespace tessera::ui { inline int tone_color(Tone,theme::Role){return 0;} }
+
+inline int lv_color_luminance(int color){return color;}
+namespace tessera::ui { inline int color(theme::Role r){return int(r);} }

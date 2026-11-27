@@ -1,26 +1,28 @@
 # Verbrauchsstatistik für Tessera
 
-Wie viel Wasser wurde heute verbraucht? Wie hoch war der PV-Ertrag gestern? Die Kachel liest die Tageswerte eines Zählers aus den Langzeitstatistiken von Home Assistant. Mehrere Kacheln können unterschiedliche Zähler zeigen.
+Wie viel Wasser wurde heute verbraucht? Wie hoch war der PV-Ertrag gestern? Die Kachel liest die Tageswerte der ausgewählten Quelle aus den Langzeitstatistiken von Home Assistant. Mehrere Kacheln können unterschiedliche Zähler zeigen.
 
 ## Einrichten
 
 1. Öffne in Tessera **Plugins**, füge **Verbrauchsstatistik** einem Display hinzu und warte auf den Firmware-Build. Zum Testen vor der Katalogaufnahme wähle **Mit Link hinzufügen** und verwende die URL dieses Repositorys.
-2. Platziere in **Layout** die Kachel **Verbrauchsstatistik**. Wähle unter **Dashboard-Quelle** beispielsweise **Wasser**, **Gas**, **Netzbezug** oder **PV-Ertrag**. Bei genau einem passenden Zähler findet die Kachel ihn automatisch.
-3. Bei mehreren passenden Quellen wähle unter **Zähler** den gewünschten Sensor. Für externe Statistiken kannst du die **Statistik-ID** eintragen. Eine eingetragene ID hat Vorrang. Du findest sie in Home Assistant unter **Entwicklerwerkzeuge → Statistik**.
+2. Platziere in **Layout** die Kachel **Verbrauchsstatistik**. Wähle unter **Dashboard-Quelle** beispielsweise **Wasser**, **Gas**, **Netzbezug** oder **PV-Ertrag**. Die Kachel findet die konfigurierten Zähler und summiert sie je Quelle.
+3. Für einen Einzelzähler wähle unter **Zähler** den gewünschten Sensor. Für externe Statistiken kannst du die **Statistik-ID** eintragen. Eine eingetragene ID hat Vorrang. Du findest sie in Home Assistant unter **Entwicklerwerkzeuge → Statistik**.
 4. Gib der Kachel bei Bedarf einen kurzen Namen, etwa **Heizgas** oder **Warmwasser**. Speichere das Layout und sende es an das Display.
 
 ## Anzeige
 
 | Größe | Inhalt |
 |---|---|
-| 2×2 | Heutiger Tageswert in der Einheit des Zählers und gestriger Vergleichswert |
-| Ab 2×3 | Bei ausreichender Höhe zusätzlich sieben Balken für die abgeschlossenen Tage, von links nach rechts |
+| 2×2 | Heutiger Tageswert in der Anzeigeeinheit und gestriger Vergleichswert |
+| Ab 2×3 | Bei ausreichender Höhe zusätzlich zwei bis sieben Balken oder eine Linie für die abgeschlossenen Tage, von links nach rechts |
 
 Ein dünner Balken steht für einen gemessenen Nullverbrauch. Eine Lücke kennzeichnet einen fehlenden Tageswert. Bei m³ zeigt die Kachel drei Nachkommastellen. So bleibt ein Liter sichtbar. Der laufende Tag umfasst die bereits von Home Assistant verarbeiteten Statistikintervalle. Eine sichtbare Kachel fragt alle 15 Minuten neu ab.
 
 ## Quellen
 
-Netzbezug und Einspeisung, PV-Ertrag, Akkuladung und Akkuentladung lassen sich einzeln anzeigen. Gas und Wasser behalten die von Home Assistant gemeldete Einheit. **Hausverbrauch** verwendet einen expliziten Hauszähler oder eine ausgewählte Gesamtverbrauchsstatistik. Für eine rechnerische Hausbilanz aus mehreren Energieflüssen wird eine passende Gesamtstatistik benötigt.
+Netzbezug und Einspeisung, PV-Ertrag, Akkuladung und Akkuentladung lassen sich einzeln anzeigen. Stromwerte erscheinen in kWh. Mehrere PV- oder Gaszähler werden je Tag addiert. **Hausverbrauch** verwendet einen Hauszähler, sofern vorhanden. Sonst berechnet die Kachel Netzbezug + PV-Ertrag + Akkuentladung − Einspeisung − Akkuladung. Fehlt ein benötigter Tageswert, bleibt der Tag offen. Gasvolumen und Gasenergie lassen sich ohne Umrechnungsgrundlage nur getrennt anzeigen.
+
+**Diagramm einstellen:** Wähle zwei bis sieben abgeschlossene Tage, Balken oder Linie und eine Farbe. Die Schwelle gilt in der Anzeigeeinheit, z. B. 0,300 m³ oder 10 kWh. Ab der Schwelle wird der Balken oder Linienpunkt hervorgehoben. Zahlen stehen bei ausreichend Platz im Balken, über kurzen Balken oder über den Linienpunkten. Tippe auf eine Tagesposition für den genauen Wert. −1 d steht für gestern.
 
 Die Kommunikation läuft über Tessera und Home Assistant. Für die Kachel sind keine zusätzlichen YAML-Helfer oder Zugangsschlüssel erforderlich. Display und Home Assistant sollten dieselbe Zeitzone verwenden.
 

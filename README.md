@@ -1,19 +1,19 @@
 # Utility statistics for Tessera
 
-Read the day’s electricity, solar, battery, gas or water total on a Tessera screen. A second line compares yesterday. Taller tiles draw the seven completed calendar days, oldest on the left. Each tile shows one meter in the display unit reported by Home Assistant.
+Read the day’s electricity, solar, battery, gas or water total on a Tessera screen. A second line compares yesterday. Taller tiles draw two to seven completed calendar days, oldest on the left. Each tile shows a dashboard category or a chosen meter. Electricity is displayed in kWh.
 
 ## Set up
 
 1. In Tessera under **Plugins**, select **Utility statistics**, add it to a screen and wait for its firmware build and installation. During testing, use **Add with a link** with this repository’s URL.
 2. In **Layout**, place a **Utility statistics** tile, choose a dashboard source and give the tile a short name, e.g. **Water today**. Save and send.
 3. Place more tiles for other meters. Choose **2×2** for today and yesterday, **2×3** or larger for the weekly bars where space permits.
-4. If the dashboard contains multiple meters of the same kind, select the desired sensor under **Meter**. Alternatively enter the exact **Statistic ID**, which takes priority over the picker. Home Assistant lists IDs under Developer tools → Statistics. This option also supports external statistics, or a dedicated house-consumption meter.
+4. To override the sum of matching meters, select the desired sensor under **Meter**. Alternatively enter the exact **Statistic ID**, which takes priority over the picker. Home Assistant lists IDs under Developer tools → Statistics. This option also supports external statistics, or a dedicated house-consumption meter.
 
 | Source | What is counted |
 |---|---|
 | Grid import / export | Electricity drawn from / returned to the grid, separately |
-| Solar yield | Energy produced by the selected PV meter |
-| Home use | A directly metered home source or an explicit consumption statistic |
+| Solar yield | Energy produced by the configured PV meters |
+| Home use | Direct home meter, otherwise grid import + solar + battery discharge − export − charge |
 | Battery charge / discharge | The battery’s respective total energy counters |
 | Gas | Metered gas volume or energy, as recorded |
 | Water | Metered water volume |
@@ -22,9 +22,9 @@ Read the day’s electricity, solar, battery, gas or water total on a Tessera sc
 
 The screen asks Tessera to read the Energy dashboard preferences, then asks Recorder for the chosen meter’s metadata and daily **change**. An explicit ID skips discovery. No extra integration, YAML helper, long-lived token or external service is required. The three declared Home Assistant WebSocket commands are read-only. Data stays in Home Assistant and Tessera.
 
-The current day is provisional and can lag the meter by a statistics interval. Data refreshes every 15 minutes while the tile is on screen. Keep the screen and Home Assistant in the same time zone. A gap in the chart means missing data, a thin bar means a measured zero. All seven bars use a shared scale for that tile. Separate meters and tariffs are never silently added together. Installations where the dashboard calculates whole-home usage from multiple flows need an explicit aggregate energy statistic for **Home use**. For batteries exposing individual directional channels, use their statistic IDs individually.
+The current day is provisional and can lag the meter by a statistics interval. Data refreshes every 15 minutes while the tile is on screen. Keep the screen and Home Assistant in the same time zone. A gap in the chart means missing data, a thin bar means a measured zero. Choose the number of days, bars or line, and a theme colour. Enable value labels and set a highlight threshold in the display unit (zero turns it off). Tall bars carry their value inside. Short bars and points have labels above them when space permits. Tap a day to read its exact value. Missing contributions leave that day blank. Gas volume and gas energy require separate tiles.
 
-“Select a meter” means there is no matching configured counter. “Choose a meter” means the automatic result is ambiguous or its ID reaches Tessera’s transport text limit. For very large Energy configurations, specifying the ID also bypasses truncation. “Check source” means the request failed, the meter lacks cumulative statistics, or its display unit is missing. A dash for today can occur before Recorder has a first interval.
+“Select a meter” means there is no matching configured counter. “Choose a meter” means an automatic ID reaches Tessera’s transport text limit. For very large Energy configurations, specifying the ID also bypasses truncation. “Check source” means the request failed, the meter lacks cumulative statistics, or its display unit is missing. A dash for today can occur before Recorder has a first interval.
 
 ## Hardware validation
 

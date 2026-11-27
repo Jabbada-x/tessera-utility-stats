@@ -1,5 +1,5 @@
 id: utility_stats
-version: 0.1.0
+version: 0.2.0
 api: '0.15'
 icon: chart-bar
 maintainer: Jabbada-x
@@ -25,7 +25,7 @@ tiles:
     min: 2x2
     max: 9x9
     full: true
-  memory: 2048
+  memory: 4608
   example: example
   options:
   - id: source
@@ -58,3 +58,41 @@ tiles:
     kind: text
     label: manual
     hint: hint
+  - id: days
+    kind: number
+    label: days
+    min: 2
+    max: 7
+    step: 1
+    default: 7
+  - id: style
+    kind: choice
+    label: style
+    default: bars
+    choices:
+    - value: bars
+      label: bars
+    - value: line
+      label: line
+  - id: color
+    kind: choice
+    label: color
+    default: accent
+    choices:
+    - value: accent
+      label: accent
+    - value: green
+      label: green
+    - value: amber
+      label: amber
+  - id: numbers
+    kind: toggle
+    label: numbers
+    default: true
+  - id: threshold
+    kind: number
+    label: threshold
+    min: 0
+    max: 100000
+    step: 0.001
+    default: 0

@@ -40,8 +40,9 @@ int main(){
     assert(request["data"]["period"]=="day" && request["data"]["types"][0]=="change");
     answer(p,R"({"sensor.meter":[{"start":1792879200000,"change":0},{"start":1792969200000,"change":0.42}]})");
     bool volume = std::string(sample.second) == "m³";
-    assert(objects[1].text==std::string(volume ? "0.420 " : "0.42 ")+sample.second);
-    assert(objects[2].text==std::string(volume ? "yesterday 0.000 " : "yesterday 0.00 ")+sample.second);
+    std::string expected = volume ? "0.420 m³" : std::string(sample.first)=="gas" ? "0.012 m³" : std::string(sample.first)=="home" ? "0.00 kWh" : "0.42 kWh";
+    assert(objects[1].text==expected);
+    assert(objects[2].text==(expected.find("m³") != std::string::npos ? "yesterday 0.000 m³" : "yesterday 0.00 kWh"));
     assert(objects[4].hidden && !objects[10].hidden && objects[10].h==1);
     t->on_theme();
   }
@@ -64,8 +65,13 @@ int main(){
   auto ambiguous=tile(p,"solar");
   expect_request(*ambiguous,"energy/get_prefs");
   answer(p,R"({"energy_sources":[{"type":"solar","stat_energy_from":"sensor.a"},{"type":"solar","stat_energy_from":"sensor.b"}]})");
-  assert(objects[2].text=="many");
-  clock_value+=121;
+  for (auto id : {"sensor.a", "sensor.b"}) {
+    assert(request["data"]["statistic_ids"][0]==id);
+    answer(p,R"([{"has_sum":true,"display_unit_of_measurement":"Wh"}])");
+    answer(p,R"({"meter":[{"start":1792969200000,"change":1250}]})");
+  }
+  assert(objects[1].text=="2.50 kWh");
+  clock_value+=901;
   expect_request(*ambiguous,"energy/get_prefs");
   answer(p,R"({"energy_sources":[]})");
   assert(objects[2].text=="missing");

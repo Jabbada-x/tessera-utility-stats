@@ -1,0 +1,157 @@
+{
+  "now": 1792972800,
+  "prefs": {
+    "energy_sources": [
+      {
+        "type": "grid",
+        "stat_energy_from": "import",
+        "stat_energy_to": "export"
+      },
+      {
+        "type": "solar",
+        "stat_energy_from": "east"
+      },
+      {
+        "type": "solar",
+        "stat_energy_from": "west"
+      },
+      {
+        "type": "battery",
+        "stat_energy_from": "out",
+        "stat_energy_to": "in"
+      },
+      {
+        "type": "gas",
+        "stat_energy_from": "heat"
+      },
+      {
+        "type": "gas",
+        "stat_energy_from": "hot"
+      },
+      {
+        "type": "water",
+        "stat_energy_from": "tap"
+      }
+    ]
+  },
+  "meters": {
+    "import": {
+      "statistics_metadata": {
+        "has_sum": true,
+        "display_unit_of_measurement": "Wh"
+      },
+      "statistics": [
+        {
+          "start": 1792969200000,
+          "change": 1350
+        }
+      ]
+    },
+    "export": {
+      "statistics_metadata": {
+        "has_sum": true,
+        "display_unit_of_measurement": "Wh"
+      },
+      "statistics": [
+        {
+          "start": 1792969200000,
+          "change": 200
+        }
+      ]
+    },
+    "east": {
+      "statistics_metadata": {
+        "has_sum": true,
+        "display_unit_of_measurement": "Wh"
+      },
+      "statistics": [
+        {
+          "start": 1792969200000,
+          "change": 1400
+        }
+      ]
+    },
+    "west": {
+      "statistics_metadata": {
+        "has_sum": true,
+        "display_unit_of_measurement": "kWh"
+      },
+      "statistics": [
+        {
+          "start": 1792969200000,
+          "change": 1.2
+        }
+      ]
+    },
+    "out": {
+      "statistics_metadata": {
+        "has_sum": true,
+        "display_unit_of_measurement": "kWh"
+      },
+      "statistics": [
+        {
+          "start": 1792969200000,
+          "change": 0.5
+        }
+      ]
+    },
+    "in": {
+      "statistics_metadata": {
+        "has_sum": true,
+        "display_unit_of_measurement": "Wh"
+      },
+      "statistics": [
+        {
+          "start": 1792969200000,
+          "change": 100
+        }
+      ]
+    },
+    "heat": {
+      "statistics_metadata": {
+        "has_sum": true,
+        "display_unit_of_measurement": "m\u00b3"
+      },
+      "statistics": [
+        {
+          "start": 1792969200000,
+          "change": 1.2
+        }
+      ]
+    },
+    "hot": {
+      "statistics_metadata": {
+        "has_sum": true,
+        "display_unit_of_measurement": "L"
+      },
+      "statistics": [
+        {
+          "start": 1792969200000,
+          "change": 350
+        }
+      ]
+    },
+    "tap": {
+      "statistics_metadata": {
+        "has_sum": true,
+        "display_unit_of_measurement": "L"
+      },
+      "statistics": [
+        {
+          "start": 1792969200000,
+          "change": 50
+        }
+      ]
+    }
+  },
+  "expected": {
+    "solar": "2.60 kWh",
+    "import": "1.35 kWh",
+    "export": "0.20 kWh",
+    "home": "4.15 kWh",
+    "gas": "1.550 m\u00b3",
+    "water": "0.050 m\u00b3",
+    "charge": "0.10 kWh",
+    "discharge": "0.50 kWh"
+  }
+}

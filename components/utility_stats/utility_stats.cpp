@@ -1,5 +1,5 @@
 #include "utility_stats.h"
-#include "week.h"
+#include "meters.h"
 #include <cstdio>
 #include <ctime>
 #include <string>
@@ -7,15 +7,6 @@
 namespace esphome::utility_stats {
 using tessera::Font;
 namespace ui = tessera::ui;
-
-struct Source {
-  const char *key, *type, *field;
-};
-static constexpr Source sources[] = {
-    {"import","grid","stat_energy_from"}, {"export","grid","stat_energy_to"},
-    {"home","home","stat_energy_to"}, {"solar","solar","stat_energy_from"},
-    {"charge","battery","stat_energy_to"}, {"discharge","battery","stat_energy_from"},
-    {"gas","gas","stat_energy_from"}, {"water","water","stat_energy_from"}};
 
 class DailyTile : public tessera::Tile {
  public:
@@ -29,8 +20,14 @@ class DailyTile : public tessera::Tile {
     if (*link) *link = next_;
   }
   void create(const tessera::TileContext &c) override {
-    std::string kind = c.options["source"] | "import";
-    for (const auto &s : sources) if (kind == s.key) source_ = &s;
+    kind_ = c.options["source"] | "import";
+    count_ = std::clamp(c.options["days"] | 7, 2, 7);
+    curve_ = std::string(c.options["style"] | "bars") == "line";
+    show_numbers_ = c.options["numbers"] | true;
+    threshold_ = c.options["threshold"] | 0.0;
+    std::string color = c.options["color"] | "accent";
+    if (color == "green") tone_ = tessera::Tone::GOOD;
+    if (color == "amber") tone_ = tessera::Tone::BUSY;
     manual_ = c.options["statistic"] | "";
     if (manual_.empty()) manual_ = c.options["meter"] | "";
     width_ = c.width;
@@ -43,7 +40,7 @@ class DailyTile : public tessera::Tile {
     title_ = label(Font::BODY, theme::MUTED);
     value_ = label(Font::VALUE, theme::INK);
     note_ = label(Font::BODY, theme::MUTED);
-    std::string title = c.name && *c.name ? c.name : owner_->text(source_->key);
+    std::string title = c.name && *c.name ? c.name : owner_->text(kind_.c_str());
     std::string dated = title + " · " + owner_->text("today");
     ui::set_text(title_, ui::text_width(dated, Font::BODY) <= width_ ? dated : title);
     const int line = ui::line_height(Font::BODY);
@@ -51,7 +48,14 @@ class DailyTile : public tessera::Tile {
     if (chart_) {
       caption_ = label(Font::BODY, theme::MUTED);
       ui::set_text(caption_, owner_->text("week"));
-      for (auto &bar : bars_) bar = ui::block(c.parent, theme::ACCENT);
+      for (int i = 1; curve_ && i < count_; ++i) {
+        segments_[i] = lv_line_create(c.parent);
+        lv_obj_clear_flag(segments_[i], LV_OBJ_FLAG_CLICKABLE);
+        lv_obj_set_style_line_width(segments_[i], ui::px(2), 0);
+      }
+      for (int i = 0; i < count_; ++i) bars_[i] = ui::block(c.parent, theme::ACCENT);
+      if (show_numbers_)
+        for (int i = 0; i < count_; ++i) labels_[i] = label(Font::BODY, theme::INK);
     }
     paint();
   }
@@ -70,7 +74,7 @@ class DailyTile : public tessera::Tile {
     if (phase_ == Phase::prefs) req["ask"] = "energy/get_prefs";
     else {
       auto data = req["data"].to<JsonObject>();
-      data["statistic_ids"].to<JsonArray>().add(id_.c_str());
+      data["statistic_ids"].to<JsonArray>().add(plan_.meters[index_].id.c_str());
       if (phase_ == Phase::meta) req["ask"] = "recorder/get_statistics_metadata";
       else {
         req["ask"] = "recorder/statistics_during_period";
@@ -97,29 +101,18 @@ class DailyTile : public tessera::Tile {
     if (!(msg["ok"] | false)) return fail("error", now);
     auto result = msg["result"];
     if (phase_ == Phase::prefs) {
-      bool ambiguous = false;
-      auto pick = [&](JsonVariantConst v) {
-        const char *s = v.as<const char *>();
-        if (!s || !*s) return;
-        if (!id_.empty() && id_ != s) ambiguous = true;
-        else id_ = s;
-      };
-      for (JsonObjectConst entry : result["energy_sources"].as<JsonArrayConst>()) {
-        if (std::string(entry["type"] | "") != source_->type) continue;
-        pick(entry[source_->field]);
-        if (std::string(source_->type) == "grid") {
-          const char *flows = std::string(source_->key) == "export" ? "flow_to" : "flow_from";
-          for (JsonObjectConst flow : entry[flows].as<JsonArrayConst>()) pick(flow[source_->field]);
-        }
-      }
-      if (ambiguous || id_.size() >= 48) return fail("many", now);
-      if (id_.empty()) return fail("missing", now);
+      plan_.discover(result["energy_sources"].as<JsonArrayConst>(), kind_.c_str());
+      if (!plan_.valid) return fail("many", now);
+      if (plan_.meters.empty()) return fail("missing", now);
       phase_ = Phase::meta;
       on_tick(now);
     } else if (phase_ == Phase::meta) {
       auto meta = result[0];
-      unit_ = meta["display_unit_of_measurement"] | "";
-      if (!(meta["has_sum"] | false) || unit_.empty()) return fail("error", now);
+      std::string output;
+      scale_ = scale_for(meta["display_unit_of_measurement"] | "", kind_ != "gas" && kind_ != "water", output);
+      if (!(meta["has_sum"] | false) || !std::isfinite(scale_)) return fail("error", now);
+      if (index_ == 0) next_unit_ = output.c_str();
+      else if (next_unit_ != output.c_str()) return fail("units", now);
       phase_ = Phase::stats;
       on_tick(now);
     } else {
@@ -134,7 +127,15 @@ class DailyTile : public tessera::Tile {
           if (start > 0 && start <= UINT32_MAX)
             fresh.record(tessera::days_from_today(static_cast<uint32_t>(start)), row["change"].as<double>());
         }
-      week_ = fresh;
+      for (size_t i = 0; i < fresh.days.size(); ++i)
+        combined_.days[i] += fresh.days[i] * scale_ * plan_.meters[index_].sign;
+      if (++index_ < plan_.meters.size()) {
+        phase_ = Phase::meta;
+        on_tick(now);
+        return;
+      }
+      week_ = combined_;
+      unit_ = next_unit_;
       status_ = nullptr;
       phase_ = Phase::idle;
       due_ = now + 900;
@@ -146,19 +147,29 @@ class DailyTile : public tessera::Tile {
     ui::set_color(value_, theme::INK);
     ui::set_color(note_, theme::MUTED);
     if (caption_) ui::set_color(caption_, theme::MUTED);
-    for (auto bar : bars_) if (bar) ui::set_fill(bar, tessera::Tone::NORMAL, theme::ACCENT);
+    paint();
+  }
+  void on_tap() override {
+    if (!chart_ || status_) return;
+    int x = tessera::tap_point().x;
+    selected_ = x >= 0 ? std::min(count_ - 1, x * count_ / width_) : (selected_ + 1) % count_;
+    paint();
   }
  private:
   friend class UtilityStats;
   enum class Phase { prefs, meta, stats, idle };
   void reset() {
     pending_ = due_ = 0;
-    id_ = manual_;
-    phase_ = id_.empty() ? Phase::prefs : Phase::meta;
+    plan_ = MeterPlan{};
+    if (!manual_.empty()) plan_.meters.push_back({manual_.c_str(), 1});
+    index_ = 0;
+    combined_.days.fill(0);
+    phase_ = plan_.meters.empty() ? Phase::prefs : Phase::meta;
     if (date_ != shown_date_) {
       week_ = Week{};
       status_ = "loading";
       shown_date_ = date_;
+      selected_ = -1;
       paint();
     }
   }
@@ -193,21 +204,88 @@ class DailyTile : public tessera::Tile {
     if (!chart_) return;
     y += line;
     lv_obj_set_y(caption_, y);
-    int available = std::max(1, height_ - y - line);
-    double peak = week_.peak();
-    for (int i = 0; i < 7; ++i) {
-      double v = week_.days[i];
-      if (!std::isfinite(v)) { lv_obj_add_flag(bars_[i], LV_OBJ_FLAG_HIDDEN); continue; }
-      lv_obj_clear_flag(bars_[i], LV_OBJ_FLAG_HIDDEN);
-      int h = peak > 0 ? std::max(1, int(v / peak * available)) : 1;
-      lv_obj_set_size(bars_[i], std::max(1, width_ / 7 - ui::px(2)), h);
-      lv_obj_set_pos(bars_[i], i * width_ / 7, height_ - h);
+    std::string caption = std::to_string(count_) + " " + owner_->text("days_label");
+    if (selected_ >= 0) {
+      int ago = count_ - selected_;
+      caption = "-" + std::to_string(ago) + " d · " + amount(week_.days[7 - ago]);
+    }
+    ui::set_text(caption_, caption);
+    int top = y + line;
+    int cell = width_ / count_;
+    bool numbers_fit = show_numbers_ && height_ - top > line + ui::px(8);
+    std::array<std::string,7> numbers;
+    double peak = 0;
+    for (int i = 0; i < count_; ++i) {
+      double v = week_.days[7 - count_ + i];
+      if (!std::isfinite(v)) continue;
+      peak = std::max(peak, v);
+      numbers[i] = amount(v);
+      numbers[i].resize(numbers[i].find(' '));
+      while (numbers[i].find('.') != std::string::npos && numbers[i].back() == '0') numbers[i].pop_back();
+      if (numbers[i].back() == '.') numbers[i].pop_back();
+      if (ui::text_width(numbers[i], Font::BODY) > cell - 1) numbers_fit = false;
+    }
+    int available = std::max(1, height_ - top - (numbers_fit ? line : 0) - ui::px(3));
+    int last_x = 0, last_y = 0;
+    for (int i = 0; i < count_; ++i) {
+      double v = week_.days[7 - count_ + i];
+      bool present = std::isfinite(v);
+      auto visible = [](lv_obj_t *o, bool yes) {
+        if (yes) lv_obj_clear_flag(o, LV_OBJ_FLAG_HIDDEN);
+        else lv_obj_add_flag(o, LV_OBJ_FLAG_HIDDEN);
+      };
+      visible(bars_[i], present);
+      if (labels_[i]) visible(labels_[i], present && numbers_fit);
+      bool connect = present && i > 0 && !numbers[i-1].empty();
+      if (segments_[i]) visible(segments_[i], connect);
+      if (!present) continue;
+      int h = peak > 0 ? std::max(1, int(std::max(0.0,v) / peak * available)) : 1;
+      int x = i * cell + cell/2;
+      int py = height_ - ui::px(3) - h;
+      auto tone = threshold_ > 0 && v >= threshold_ ? tessera::Tone::ALERT : tone_;
+      ui::set_fill(bars_[i], tone, theme::ACCENT);
+      int point = std::max(2,ui::px(4));
+      lv_obj_set_size(bars_[i], curve_ ? point : std::max(1,cell-ui::px(2)), curve_ ? point : h);
+      lv_obj_set_pos(bars_[i], curve_ ? x-point/2 : i*cell, curve_ ? py-point/2 : py);
+      if (curve_ && connect) {
+        int y0 = std::min(last_y,py);
+        auto &pair = points_[i];
+        pair[0].x=0; pair[0].y=last_y-y0;
+        pair[1].x=x-last_x; pair[1].y=py-y0;
+        lv_line_set_points(segments_[i], pair.data(), 2);
+        lv_obj_set_style_line_color(segments_[i], ui::tone_color(tone_, theme::ACCENT), 0);
+        lv_obj_set_pos(segments_[i],last_x,y0);
+      }
+      if (numbers_fit) {
+        ui::set_text(labels_[i], numbers[i]);
+        bool inside = !curve_ && h >= line + ui::px(3);
+        auto ink = theme::INK;
+        if (inside) {
+          int fill = lv_color_luminance(ui::tone_color(tone,theme::ACCENT));
+          int dark = lv_color_luminance(ui::color(theme::INK));
+          int light = lv_color_luminance(ui::color(theme::CARD));
+          if (std::abs(light-fill) > std::abs(dark-fill)) ink = theme::CARD;
+        }
+        ui::set_color(labels_[i], ink);
+        lv_obj_set_width(labels_[i],cell);
+        lv_obj_set_pos(labels_[i],i*cell,inside ? py+ui::px(1) : py-line-(curve_ ? point/2 : 0));
+        lv_obj_set_style_text_align(labels_[i], LV_TEXT_ALIGN_CENTER,0);
+      }
+      last_x=x; last_y=py;
     }
   }
   UtilityStats *owner_;
   DailyTile *next_{};
-  const Source *source_ = &sources[0];
-  tessera::Text id_, manual_, unit_;
+  tessera::Text kind_, manual_, unit_, next_unit_;
+  MeterPlan plan_;
+  size_t index_ = 0;
+  double scale_ = 1, threshold_ = 0;
+  Week combined_;
+  int count_ = 7, selected_ = -1;
+  bool curve_ = false, show_numbers_ = true;
+  tessera::Tone tone_ = tessera::Tone::NORMAL;
+  std::array<lv_obj_t *, 7> labels_{}, segments_{};
+  std::array<std::array<lv_point_precise_t, 2>, 7> points_{};
   Week week_;
   Phase phase_ = Phase::prefs;
   uint32_t pending_ = 0, due_ = 0;

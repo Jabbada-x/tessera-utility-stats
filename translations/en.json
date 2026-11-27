@@ -17,7 +17,17 @@
     "source": "Dashboard source",
     "manual": "Statistic ID (optional)",
     "hint": "Selects one meter explicitly, including external statistics.",
-    "meter": "Meter (optional)"
+    "meter": "Meter (optional)",
+    "days": "Completed days",
+    "style": "Chart type",
+    "bars": "Bars",
+    "line": "Line",
+    "color": "Chart colour",
+    "accent": "Theme accent",
+    "green": "Green",
+    "amber": "Amber",
+    "numbers": "Show values where they fit",
+    "threshold": "Highlight from (display unit, 0 = off)"
   },
   "screen": {
     "import": "Grid import",
@@ -35,6 +45,8 @@
     "missing": "Select a meter",
     "error": "Check source",
     "nodata": "No data",
-    "many": "Choose a meter"
+    "many": "Choose a meter",
+    "days_label": "days",
+    "units": "Mixed units"
   }
 }

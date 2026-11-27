@@ -39,8 +39,9 @@ int main(){
     expect_request(*t,"recorder/statistics_during_period");
     assert(request["data"]["period"]=="day" && request["data"]["types"][0]=="change");
     answer(p,R"({"sensor.meter":[{"start":1792879200000,"change":0},{"start":1792969200000,"change":0.42}]})");
-    assert(objects[1].text==std::string("0.42 ")+sample.second);
-    assert(objects[2].text==std::string("yesterday 0.00 ")+sample.second);
+    bool volume = std::string(sample.second) == "m³";
+    assert(objects[1].text==std::string(volume ? "0.420 " : "0.42 ")+sample.second);
+    assert(objects[2].text==std::string(volume ? "yesterday 0.000 " : "yesterday 0.00 ")+sample.second);
     assert(objects[4].hidden && !objects[10].hidden && objects[10].h==1);
     t->on_theme();
   }

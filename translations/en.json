@@ -16,7 +16,8 @@
     "example": "Water · 0.24 m³",
     "source": "Dashboard source",
     "manual": "Statistic ID (optional)",
-    "hint": "Selects one meter explicitly, including external statistics."
+    "hint": "Selects one meter explicitly, including external statistics.",
+    "meter": "Meter (optional)"
   },
   "screen": {
     "import": "Grid import",
@@ -34,6 +35,6 @@
     "missing": "Select a meter",
     "error": "Check source",
     "nodata": "No data",
-    "many": "Enter statistic ID"
+    "many": "Choose a meter"
   }
 }

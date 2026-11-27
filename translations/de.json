@@ -16,7 +16,8 @@
     "example": "Wasser · 0,24 m³",
     "source": "Dashboard-Quelle",
     "manual": "Statistik-ID (optional)",
-    "hint": "Wählt einen einzelnen Zähler ausdrücklich aus, auch eine externe Statistik."
+    "hint": "Wählt einen einzelnen Zähler ausdrücklich aus, auch eine externe Statistik.",
+    "meter": "Zähler (optional)"
   },
   "screen": {
     "import": "Netzbezug",
@@ -34,6 +35,6 @@
     "missing": "Zähler wählen",
     "error": "Quelle prüfen",
     "nodata": "Keine Daten",
-    "many": "Statistik-ID angeben"
+    "many": "Zähler wählen"
   }
 }

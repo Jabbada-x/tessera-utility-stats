@@ -32,6 +32,7 @@ class DailyTile : public tessera::Tile {
     std::string kind = c.options["source"] | "import";
     for (const auto &s : sources) if (kind == s.key) source_ = &s;
     manual_ = c.options["statistic"] | "";
+    if (manual_.empty()) manual_ = c.options["meter"] | "";
     width_ = c.width;
     height_ = c.height;
     auto label = [&](Font face, auto role) {
@@ -42,7 +43,9 @@ class DailyTile : public tessera::Tile {
     title_ = label(Font::BODY, theme::MUTED);
     value_ = label(Font::VALUE, theme::INK);
     note_ = label(Font::BODY, theme::MUTED);
-    ui::set_text(title_, c.name && *c.name ? std::string(c.name) : owner_->text(source_->key));
+    std::string title = c.name && *c.name ? c.name : owner_->text(source_->key);
+    std::string dated = title + " · " + owner_->text("today");
+    ui::set_text(title_, ui::text_width(dated, Font::BODY) <= width_ ? dated : title);
     const int line = ui::line_height(Font::BODY);
     chart_ = c.rows >= 3 && height_ >= 4 * line + ui::px(16);
     if (chart_) {
@@ -112,11 +115,13 @@ class DailyTile : public tessera::Tile {
       if (ambiguous || id_.size() >= 48) return fail("many", now);
       if (id_.empty()) return fail("missing", now);
       phase_ = Phase::meta;
+      on_tick(now);
     } else if (phase_ == Phase::meta) {
       auto meta = result[0];
       unit_ = meta["display_unit_of_measurement"] | "";
       if (!(meta["has_sum"] | false) || unit_.empty()) return fail("error", now);
       phase_ = Phase::stats;
+      on_tick(now);
     } else {
       Week fresh;
       // This request contains exactly one ID. Tessera may shorten object keys.
@@ -168,7 +173,7 @@ class DailyTile : public tessera::Tile {
   std::string amount(double v) const {
     if (!std::isfinite(v)) return "—";
     char number[32];
-    snprintf(number, sizeof(number), "%.2f", v);
+    snprintf(number, sizeof(number), unit_ == "m³" ? "%.3f" : "%.2f", v);
     return std::string(number) + " " + unit_.c_str();
   }
   void paint() {

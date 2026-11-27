@@ -1,6 +1,6 @@
 id: utility_stats
 version: 0.1.0
-api: '0.10'
+api: '0.15'
 icon: chart-bar
 maintainer: Jabbada-x
 license: MIT
@@ -49,6 +49,11 @@ tiles:
       label: gas
     - value: water
       label: water
+  - id: meter
+    kind: entity
+    domains:
+    - sensor
+    label: meter
   - id: statistic
     kind: text
     label: manual

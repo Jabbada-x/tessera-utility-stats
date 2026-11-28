@@ -26,4 +26,6 @@ Netzbezug und Einspeisung, PV-Ertrag, Akkuladung und Akkuentladung lassen sich e
 
 Die Kommunikation läuft über Tessera und Home Assistant. Für die Kachel sind keine zusätzlichen YAML-Helfer oder Zugangsschlüssel erforderlich. Display und Home Assistant sollten dieselbe Zeitzone verwenden.
 
-Den Stand der Hardwaretests und die Schritte zur Veröffentlichung findest du im [Prüfprotokoll](VALIDATION.md).
+## Auf Hardware getestet
+
+Plugin 0.2.1 wurde mit Tessera 0.68.0 auf Guition-Displays mit 4, 7 und 10 Zoll im Hell- und Dunkelmodus erfolgreich getestet. Die Ergebnisse und die Schritte für die Veröffentlichung im Community Store stehen im [Prüfprotokoll](VALIDATION.md).

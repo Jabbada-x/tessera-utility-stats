@@ -28,4 +28,4 @@ The current day is provisional and can lag the meter by a statistics interval. D
 
 ## Hardware validation
 
-Physical build and meter comparison for this plugin are pending. See [validation and publication](VALIDATION.md) for the board matrix, test procedure and Community listing steps.
+Plugin 0.2.1 was tested with Tessera 0.68.0 on 4-, 7- and 10-inch Guition displays in light and dark mode. See [validation and publication](VALIDATION.md) for the results and Community listing steps.

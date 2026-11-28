@@ -294,15 +294,23 @@ class DailyTile : public tessera::Tile {
         bool inside = !curve_ && h >= line + ui::px(3);
         auto ink = theme::INK;
         if (inside) {
-          const auto fill = lv_obj_get_style_bg_color(bars_[i], LV_PART_MAIN);
-          auto linear = [](uint8_t channel) {
-            double value = channel / 255.0;
-            return value <= 0.04045 ? value / 12.92 : std::pow((value + 0.055) / 1.055, 2.4);
+          auto luminance = [](lv_color_t color) {
+            auto linear = [](uint8_t channel) {
+              double value = channel / 255.0;
+              return value <= 0.04045 ? value / 12.92 : std::pow((value + 0.055) / 1.055, 2.4);
+            };
+            return 0.2126 * linear(color.red) + 0.7152 * linear(color.green) + 0.0722 * linear(color.blue);
           };
-          double luminance = 0.2126 * linear(fill.red) + 0.7152 * linear(fill.green) + 0.0722 * linear(fill.blue);
-          // Pick whichever gives the larger WCAG contrast ratio against the bar.
-          ink = (luminance + 0.05) / 0.05 >= 1.05 / (luminance + 0.05)
-                    ? theme::CAMERA_PAGE : theme::ON_ACCENT;
+          const double fill = luminance(lv_obj_get_style_bg_color(bars_[i], LV_PART_MAIN));
+          double best_contrast = 0;
+          for (auto role : {theme::INK, theme::CARD, theme::ON_ACCENT}) {
+            double text = luminance(ui::color(role));
+            double contrast = (std::max(text, fill) + 0.05) / (std::min(text, fill) + 0.05);
+            if (contrast > best_contrast) {
+              best_contrast = contrast;
+              ink = role;
+            }
+          }
         }
         ui::set_color(labels_[i], ink);
         auto container = inside ? bars_[i] : parent_;

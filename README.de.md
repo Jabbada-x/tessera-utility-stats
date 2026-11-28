@@ -1,10 +1,10 @@
 # Verbrauchsstatistik für Tessera
 
-Wie viel Wasser wurde heute verbraucht? Wie hoch war der PV-Ertrag gestern? Die Kachel liest die Tageswerte der ausgewählten Quelle aus den Langzeitstatistiken von Home Assistant. Mehrere Kacheln können unterschiedliche Zähler zeigen.
+Wie viel Wasser wurde heute verbraucht? Wie hoch war der PV-Ertrag gestern? Die Kachel liest die Tageswerte der ausgewählten Quelle aus den Langzeitstatistiken von Home Assistant. Mehrere Kacheln können unterschiedliche Zähler zeigen. Der Verlauf vergleicht abgeschlossene Tage für Strom, Gas oder Wasser.
 
 ## Einrichten
 
-1. Öffne in Tessera **Plugins**, füge **Verbrauchsstatistik** einem Display hinzu und warte auf den Firmware-Build. Zum Testen vor der Katalogaufnahme wähle **Mit Link hinzufügen** und verwende die URL dieses Repositorys.
+1. Öffne in Tessera **Plugins**, füge **Verbrauchsstatistik** einem Display hinzu und warte auf den Firmware-Build.
 2. Platziere in **Layout** die Kachel **Verbrauchsstatistik**. Wähle unter **Dashboard-Quelle** beispielsweise **Wasser**, **Gas**, **Netzbezug** oder **PV-Ertrag**. Die Kachel findet die konfigurierten Zähler und summiert sie je Quelle.
 3. Für einen Einzelzähler wähle unter **Zähler** den gewünschten Sensor. Für externe Statistiken kannst du die **Statistik-ID** eintragen. Eine eingetragene ID hat Vorrang. Du findest sie in Home Assistant unter **Entwicklerwerkzeuge → Statistik**.
 4. Gib der Kachel bei Bedarf einen kurzen Namen, etwa **Heizgas** oder **Warmwasser**. Speichere das Layout und sende es an das Display.

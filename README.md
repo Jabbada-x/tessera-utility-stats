@@ -1,10 +1,10 @@
 # Utility statistics for Tessera
 
-Read the day’s electricity, solar, battery, gas or water total on a Tessera screen. A second line compares yesterday. The chart shows two to seven completed calendar days, oldest on the left. Each tile shows a dashboard category or a chosen meter. Electricity is displayed in kWh.
+Read the day’s electricity, solar, battery, gas or water total on a Tessera screen. A second line compares yesterday. The chart shows two to seven completed calendar days, oldest on the left. Each tile shows a dashboard category or a chosen meter. Electricity is displayed in kWh. Use this tile to compare completed days across meters, including gas and water.
 
 ## Set up
 
-1. In Tessera under **Plugins**, select **Utility statistics**, add it to a screen and wait for its firmware build and installation. During testing, use **Add with a link** with this repository’s URL.
+1. In Tessera under **Plugins**, select **Utility statistics**, add it to a screen and wait for its firmware build and installation.
 2. In **Layout**, place a **Utility statistics** tile, choose a dashboard source and save the layout. A custom tile name is optional.
 3. Place more tiles for other meters. Choose **2×2** for today, yesterday and a compact chart where space permits. Use **2×3** or larger for a larger chart with room for more labels.
 4. To override the sum of matching meters, select the desired sensor under **Meter**. Alternatively enter the exact **Statistic ID**, which takes priority over the picker. Home Assistant lists IDs under Developer tools → Statistics. This option also supports external statistics, or a dedicated house-consumption meter.

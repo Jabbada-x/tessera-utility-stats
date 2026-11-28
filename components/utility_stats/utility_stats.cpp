@@ -30,6 +30,7 @@ class DailyTile : public tessera::Tile {
     if (color == "amber") tone_ = tessera::Tone::BUSY;
     manual_ = c.options["statistic"] | "";
     if (manual_.empty()) manual_ = c.options["meter"] | "";
+    parent_ = c.parent;
     width_ = c.width;
     height_ = c.height;
     auto label = [&](Font face, auto role) {
@@ -53,7 +54,10 @@ class DailyTile : public tessera::Tile {
         lv_obj_clear_flag(segments_[i], LV_OBJ_FLAG_CLICKABLE);
         lv_obj_set_style_line_width(segments_[i], ui::px(2), 0);
       }
-      for (int i = 0; i < count_; ++i) bars_[i] = ui::block(c.parent, theme::ACCENT);
+      for (int i = 0; i < count_; ++i) {
+        bars_[i] = ui::block(c.parent, theme::ACCENT);
+        lv_obj_set_style_pad_all(bars_[i], 0, 0);
+      }
       if (show_numbers_)
         for (int i = 0; i < count_; ++i) labels_[i] = label(Font::BODY, theme::INK);
     }
@@ -223,7 +227,7 @@ class DailyTile : public tessera::Tile {
       numbers[i].resize(numbers[i].find(' '));
       while (numbers[i].find('.') != std::string::npos && numbers[i].back() == '0') numbers[i].pop_back();
       if (numbers[i].back() == '.') numbers[i].pop_back();
-      if (ui::text_width(numbers[i], Font::BODY) > cell - 1) numbers_fit = false;
+      if (ui::text_width(numbers[i], Font::BODY) > cell - ui::px(2)) numbers_fit = false;
     }
     int available = std::max(1, height_ - top - (numbers_fit ? line : 0) - ui::px(3));
     int last_x = 0, last_y = 0;
@@ -267,8 +271,12 @@ class DailyTile : public tessera::Tile {
           if (std::abs(light-fill) > std::abs(dark-fill)) ink = theme::CARD;
         }
         ui::set_color(labels_[i], ink);
-        lv_obj_set_width(labels_[i],cell);
-        lv_obj_set_pos(labels_[i],i*cell,inside ? py+ui::px(1) : py-line-(curve_ ? point/2 : 0));
+        auto container = inside ? bars_[i] : parent_;
+        if (lv_obj_get_parent(labels_[i]) != container)
+          lv_obj_set_parent(labels_[i], container);
+        lv_obj_set_width(labels_[i], inside ? std::max(1, cell-ui::px(2)) : cell);
+        lv_obj_set_pos(labels_[i], inside ? 0 : i*cell,
+                       inside ? ui::px(1) : py-line-(curve_ ? point/2 : 0));
         lv_obj_set_style_text_align(labels_[i], LV_TEXT_ALIGN_CENTER,0);
       }
       last_x=x; last_y=py;
@@ -292,7 +300,7 @@ class DailyTile : public tessera::Tile {
   int date_ = 0, shown_date_ = 0, width_ = 0, height_ = 0;
   const char *status_ = "loading";
   bool chart_ = false;
-  lv_obj_t *title_{}, *value_{}, *note_{}, *caption_{};
+  lv_obj_t *parent_{}, *title_{}, *value_{}, *note_{}, *caption_{};
   std::array<lv_obj_t *, 7> bars_{};
 };
 void UtilityStats::setup() {

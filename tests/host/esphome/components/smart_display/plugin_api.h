@@ -5,7 +5,7 @@
 #include <functional>
 #include <string>
 #include <ctime>
-struct lv_obj_t { std::string text; int x=0,y=0,w=0,h=0; bool hidden=false; };
+struct lv_obj_t { std::string text; int x=0,y=0,w=0,h=0; bool hidden=false; lv_obj_t *parent=nullptr; };
 inline std::deque<lv_obj_t> objects;
 constexpr int LV_OBJ_FLAG_HIDDEN=1;
 inline void lv_obj_set_width(lv_obj_t *o,int w){o->w=w;}
@@ -61,3 +61,7 @@ namespace tessera::ui { inline int tone_color(Tone,theme::Role){return 0;} }
 
 inline int lv_color_luminance(int color){return color;}
 namespace tessera::ui { inline int color(theme::Role r){return int(r);} }
+
+inline lv_obj_t *lv_obj_get_parent(lv_obj_t *o){return o->parent;}
+inline void lv_obj_set_parent(lv_obj_t *o,lv_obj_t *p){o->parent=p;}
+inline void lv_obj_set_style_pad_all(lv_obj_t*,int,int){}

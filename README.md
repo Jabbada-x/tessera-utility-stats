@@ -1,3 +1,5 @@
+<a href="https://www.buymeacoffee.com/Jabbada" target="_blank"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy Me a Coffee" style="height: 60px !important;width: 217px !important;" ></a>
+
 # Utility statistics for Tessera
 
 Read the day’s electricity, solar, battery, gas or water total on a Tessera screen. A second line compares yesterday. The chart shows two to seven completed calendar days, oldest on the left. Each tile shows a dashboard category or a chosen meter. Electricity is displayed in kWh. Use this tile to compare completed days across meters, including gas and water.

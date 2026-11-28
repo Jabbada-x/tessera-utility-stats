@@ -42,3 +42,7 @@ On 28 November 2026, the official catalog check and host tests passed. The stric
 ## Test results for 0.2.1
 
 The catalog check and host tests passed. The host tests verify the default title, the compact chart’s tap behavior and a typed decimal-comma threshold. The strict simulator rendered all four reference profiles in light and dark with zero warnings. The preview fixture includes both bar and line charts at 2×2. [Validation run](https://github.com/Jabbada-x/tessera-utility-stats/actions/runs/46134024124)
+
+The three Guition tests preceded the release preparation change to the bar-label colours. The release candidate uses documented Tessera colour roles for the labels. The catalog check, host tests and strict simulator passed again after that change. The simulator rendered four reference profiles in both modes with zero warnings. [Release validation](https://github.com/Jabbada-x/tessera-utility-stats/actions/runs/46157701223)
+
+The largest chart creates 24 LVGL objects, including 11 labels, seven blocks and six line segments. The 4,608-byte tile budget leaves room for the tile state and the meter list. The flash declaration is an estimate.

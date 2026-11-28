@@ -5,7 +5,7 @@
 #include <functional>
 #include <string>
 #include <ctime>
-struct lv_obj_t { std::string text; int x=0,y=0,w=0,h=0; bool hidden=false; lv_obj_t *parent=nullptr; };
+struct lv_obj_t { std::string text; int x=0,y=0,w=0,h=0; bool hidden=false; int tone=0; lv_obj_t *parent=nullptr; };
 inline std::deque<lv_obj_t> objects;
 constexpr int LV_OBJ_FLAG_HIDDEN=1;
 inline void lv_obj_set_width(lv_obj_t *o,int w){o->w=w;}
@@ -44,7 +44,7 @@ inline int text_width(const std::string &s,Font f){return int(s.size())*line_hei
 inline lv_obj_t *label(lv_obj_t*,Font,theme::Role){return &objects.emplace_back();}
 inline lv_obj_t *block(lv_obj_t*,theme::Role){return &objects.emplace_back();}
 inline void set_color(lv_obj_t*,theme::Role){}
-inline void set_fill(lv_obj_t*,Tone,theme::Role){}
+inline void set_fill(lv_obj_t *o,Tone tone,theme::Role){o->tone=static_cast<int>(tone);}
 inline void set_text(lv_obj_t *o,const std::string &s){o->text=s;}
 inline void set_font(lv_obj_t*,Font){}
 }

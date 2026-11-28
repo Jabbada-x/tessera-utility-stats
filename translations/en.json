@@ -27,7 +27,8 @@
     "green": "Green",
     "amber": "Amber",
     "numbers": "Show values where they fit",
-    "threshold": "Highlight from (display unit, 0 = off)"
+    "threshold": "Highlight from",
+    "threshold_hint": "Enter a value in the display unit, such as 0.300 or 10. Leave blank or enter 0 to turn highlighting off."
   },
   "screen": {
     "import": "Grid import",

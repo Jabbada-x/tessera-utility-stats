@@ -13,8 +13,8 @@ Wie viel Wasser wurde heute verbraucht? Wie hoch war der PV-Ertrag gestern? Die 
 
 | Größe | Inhalt |
 |---|---|
-| 2×2 | Heutiger Tageswert in der Anzeigeeinheit und gestriger Vergleichswert |
-| Ab 2×3 | Bei ausreichender Höhe zusätzlich zwei bis sieben Balken oder eine Linie für die abgeschlossenen Tage, von links nach rechts |
+| 2×2 | Heutiger Tageswert, gestriger Vergleichswert und kompakter Verlauf bei ausreichender Höhe |
+| Ab 2×3 | Größerer Verlauf mit Platz für mehr Zahlen und einer eigenen Zeile für den gewählten Tag |
 
 Ein dünner Balken steht für einen gemessenen Nullverbrauch. Eine Lücke kennzeichnet einen fehlenden Tageswert. Bei m³ zeigt die Kachel drei Nachkommastellen. So bleibt ein Liter sichtbar. Der laufende Tag umfasst die bereits von Home Assistant verarbeiteten Statistikintervalle. Eine sichtbare Kachel fragt alle 15 Minuten neu ab.
 
@@ -22,7 +22,7 @@ Ein dünner Balken steht für einen gemessenen Nullverbrauch. Eine Lücke kennze
 
 Netzbezug und Einspeisung, PV-Ertrag, Akkuladung und Akkuentladung lassen sich einzeln anzeigen. Stromwerte erscheinen in kWh. Mehrere PV- oder Gaszähler werden je Tag addiert. **Hausverbrauch** verwendet einen Hauszähler, sofern vorhanden. Sonst berechnet die Kachel Netzbezug + PV-Ertrag + Akkuentladung − Einspeisung − Akkuladung. Fehlt ein benötigter Tageswert, bleibt der Tag offen. Gasvolumen und Gasenergie lassen sich ohne Umrechnungsgrundlage nur getrennt anzeigen.
 
-**Diagramm einstellen:** Wähle zwei bis sieben abgeschlossene Tage, Balken oder Linie und eine Farbe. Die Schwelle gilt in der Anzeigeeinheit, z. B. 0,300 m³ oder 10 kWh. Ab der Schwelle wird der Balken oder Linienpunkt hervorgehoben. Zahlen stehen bei ausreichend Platz im Balken, über kurzen Balken oder über den Linienpunkten. Tippe auf eine Tagesposition für den genauen Wert. −1 d steht für gestern.
+**Diagramm einstellen:** Wähle zwei bis sieben abgeschlossene Tage, Balken oder Linie und eine Farbe. Gib die Schwelle in der Anzeigeeinheit ein, z. B. `0,300` für m³ oder `10` für kWh. Leer oder `0` schaltet die Markierung aus. Ab der Schwelle wird der Balken oder Linienpunkt hervorgehoben. Zahlen stehen bei ausreichend Platz im Balken, über kurzen Balken oder über den Linienpunkten. Tippe auf eine Tagesposition für den genauen Wert. Bei 2×2 ersetzt er die Zeile für gestern. Erneutes Antippen stellt den gestrigen Vergleich wieder her. −1 d steht für gestern.
 
 Die Kommunikation läuft über Tessera und Home Assistant. Für die Kachel sind keine zusätzlichen YAML-Helfer oder Zugangsschlüssel erforderlich. Display und Home Assistant sollten dieselbe Zeitzone verwenden.
 

@@ -1,13 +1,13 @@
 time_zone: Europe/Berlin
 tiles:
   - tile: daily
-    name: Water
+    name: Utility statistics
     options: {source: water}
     sizes: [2x3, full, 2x2]
   - tile: daily
     name: Water trend
-    options: {source: water, days: 3, style: line, color: green, threshold: 0.4}
-    sizes: [2x3, full]
+    options: {source: water, days: 3, style: line, color: green, threshold: "0,4"}
+    sizes: [2x2, 2x3, full]
 commands:
   energy/get_prefs:
     energy_sources: [{type: water, stat_energy_from: sensor.water}]

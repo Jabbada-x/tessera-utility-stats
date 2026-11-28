@@ -1,7 +1,9 @@
 #include "utility_stats.h"
 #include "meters.h"
+#include <algorithm>
 #include <cmath>
 #include <cstdio>
+#include <cstdlib>
 #include <ctime>
 #include <string>
 
@@ -25,7 +27,7 @@ class DailyTile : public tessera::Tile {
     count_ = std::clamp(c.options["days"] | 7, 2, 7);
     curve_ = std::string(c.options["style"] | "bars") == "line";
     show_numbers_ = c.options["numbers"] | true;
-    threshold_ = c.options["threshold"] | 0.0;
+    threshold_ = read_threshold(c.options["threshold"]);
     std::string color = c.options["color"] | "accent";
     if (color == "green") tone_ = tessera::Tone::GOOD;
     if (color == "amber") tone_ = tessera::Tone::BUSY;
@@ -42,14 +44,17 @@ class DailyTile : public tessera::Tile {
     title_ = label(Font::BODY, theme::MUTED);
     value_ = label(Font::VALUE, theme::INK);
     note_ = label(Font::BODY, theme::MUTED);
-    std::string title = c.name && *c.name ? c.name : owner_->text(kind_.c_str());
+    std::string title = c.name ? c.name : "";
+    // Tessera can store the translated default tile name in older layouts.
+    if (title.empty() || title == "Utility statistics" || title == "Verbrauchsstatistik")
+      title = owner_->text(kind_.c_str());
     std::string dated = title + " · " + owner_->text("today");
     ui::set_text(title_, ui::text_width(dated, Font::BODY) <= width_ ? dated : title);
     const int line = ui::line_height(Font::BODY);
-    chart_ = c.rows >= 3 && height_ >= 4 * line + ui::px(16);
+    chart_ = height_ >= 3 * line + ui::px(16) && width_ / count_ >= ui::px(5);
     if (chart_) {
-      caption_ = label(Font::BODY, theme::MUTED);
-      ui::set_text(caption_, owner_->text("week"));
+      if (c.rows >= 3 && height_ >= 4 * line + ui::px(16))
+        caption_ = label(Font::BODY, theme::MUTED);
       for (int i = 1; curve_ && i < count_; ++i) {
         segments_[i] = lv_line_create(c.parent);
         lv_obj_clear_flag(segments_[i], LV_OBJ_FLAG_CLICKABLE);
@@ -157,12 +162,28 @@ class DailyTile : public tessera::Tile {
   void on_tap() override {
     if (!chart_ || status_) return;
     int x = tessera::tap_point().x;
-    selected_ = x >= 0 ? std::min(count_ - 1, x * count_ / width_) : (selected_ + 1) % count_;
+    int day = x >= 0 ? std::min(count_ - 1, x / (width_ / count_)) : (selected_ + 1) % count_;
+    selected_ = day == selected_ ? -1 : day;
     paint();
   }
  private:
   friend class UtilityStats;
   enum class Phase { prefs, meta, stats, idle };
+  static double read_threshold(JsonVariantConst option) {
+    double value = option | 0.0;
+    if (const char *entry = option.as<const char *>()) {
+      std::string text(entry);
+      auto start = text.find_first_not_of(" \t\r\n");
+      if (start == std::string::npos) return 0;
+      text = text.substr(start, text.find_last_not_of(" \t\r\n") - start + 1);
+      std::replace(text.begin(), text.end(), ',', '.');
+      if (text.find_first_not_of("0123456789.") != std::string::npos) return 0;
+      char *end = nullptr;
+      value = std::strtod(text.c_str(), &end);
+      if (*end != '\0') return 0;
+    }
+    return std::isfinite(value) && value > 0 && value <= 100000 ? value : 0;
+  }
   void reset() {
     pending_ = due_ = 0;
     plan_ = MeterPlan{};
@@ -196,26 +217,31 @@ class DailyTile : public tessera::Tile {
     auto big = status_ ? std::string("—") : amount(week_.days[7]);
     auto face = Font::VALUE;
     int line = ui::line_height(Font::BODY);
+    const int text_rows = caption_ ? 3 : 2;
+    const int chart_space = chart_ ? ui::px(16) : 0;
     for (auto f : {Font::VALUE, Font::HEADLINE, Font::TITLE, Font::BODY}) {
       face = f;
-      if (ui::text_width(big, f) <= width_ && ui::line_height(f) + (chart_ ? 3 : 2) * line <= height_) break;
+      if (ui::text_width(big, f) <= width_ && ui::line_height(f) + text_rows * line + chart_space <= height_) break;
     }
     ui::set_font(value_, face);
     ui::set_text(value_, big);
     lv_obj_set_y(value_, line);
     int y = line + ui::line_height(face);
-    ui::set_text(note_, status_ ? owner_->text(status_) : std::string(owner_->text("yesterday")) + " " + amount(week_.days[6]));
-    lv_obj_set_y(note_, y);
-    if (!chart_) return;
-    y += line;
-    lv_obj_set_y(caption_, y);
-    std::string caption = std::to_string(count_) + " " + owner_->text("days_label");
+    std::string note = status_ ? owner_->text(status_) : std::string(owner_->text("yesterday")) + " " + amount(week_.days[6]);
+    std::string detail;
     if (selected_ >= 0) {
       int ago = count_ - selected_;
-      caption = "-" + std::to_string(ago) + " d · " + amount(week_.days[7 - ago]);
+      detail = "-" + std::to_string(ago) + " d · " + amount(week_.days[7 - ago]);
     }
-    ui::set_text(caption_, caption);
+    ui::set_text(note_, !caption_ && !detail.empty() ? detail : note);
+    lv_obj_set_y(note_, y);
+    if (!chart_) return;
     int top = y + line;
+    if (caption_) {
+      lv_obj_set_y(caption_, top);
+      ui::set_text(caption_, detail.empty() ? std::to_string(count_) + " " + owner_->text("days_label") : detail);
+      top += line;
+    }
     int cell = width_ / count_;
     bool numbers_fit = show_numbers_ && height_ - top > line + ui::px(8);
     std::array<std::string,7> numbers;
@@ -247,7 +273,9 @@ class DailyTile : public tessera::Tile {
       int h = peak > 0 ? std::max(1, int(std::max(0.0,v) / peak * available)) : 1;
       int x = i * cell + cell/2;
       int py = height_ - ui::px(3) - h;
-      auto tone = threshold_ > 0 && v >= threshold_ ? tessera::Tone::ALERT : tone_;
+      // Decimal values parsed by Recorder and the editor can round differently.
+      bool highlighted = threshold_ > 0 && v >= threshold_ * (1.0 - 2e-7);
+      auto tone = highlighted ? tessera::Tone::ALERT : tone_;
       ui::set_fill(bars_[i], tone, theme::ACCENT);
       int point = std::max(2,ui::px(4));
       lv_obj_set_size(bars_[i], curve_ ? point : std::max(1,cell-ui::px(2)), curve_ ? point : h);

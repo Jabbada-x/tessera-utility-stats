@@ -1,5 +1,5 @@
 id: utility_stats
-version: 0.2.0
+version: 0.2.1
 api: '0.15'
 icon: chart-bar
 maintainer: Jabbada-x
@@ -90,9 +90,6 @@ tiles:
     label: numbers
     default: true
   - id: threshold
-    kind: number
+    kind: text
     label: threshold
-    min: 0
-    max: 100000
-    step: 0.001
-    default: 0
+    hint: threshold_hint

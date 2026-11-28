@@ -27,7 +27,8 @@
     "green": "Grün",
     "amber": "Bernstein",
     "numbers": "Werte bei ausreichend Platz anzeigen",
-    "threshold": "Markieren ab (Anzeigeeinheit, 0 = aus)"
+    "threshold": "Markieren ab",
+    "threshold_hint": "Wert in der Anzeigeeinheit eingeben, z. B. 0,300 oder 10. Leer oder 0 schaltet die Markierung aus."
   },
   "screen": {
     "import": "Netzbezug",

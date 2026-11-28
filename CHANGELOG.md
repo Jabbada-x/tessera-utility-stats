@@ -1,3 +1,9 @@
+## 0.2.1
+
+- Tiles with a default name show the source above today’s value.
+- Compact chart starting at 2×2 where the screen has room.
+- Type a threshold directly with either a decimal point or comma.
+
 ## 0.2.0
 
 - Aggregate dashboard meters, calculate home usage and display electricity in kWh. Choose two to seven days, labels, chart colour, threshold and bars or lines.

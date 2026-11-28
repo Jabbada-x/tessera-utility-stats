@@ -34,3 +34,5 @@ The official strict preview built all four reference screen profiles. The catalo
 ## 0.2.0 field feedback
 
 The first physical test of 0.1.0 confirmed water, battery charge and discharge. Grid readings arrived in Wh. Multiple PV and gas meters and a calculated house balance are covered in 0.2.0. Board, Tessera version and physical retest of 0.2.0 are pending.
+
+On 28 November 2026, the official catalog check and host tests passed. The strict simulator rendered all four reference screen profiles in light and dark with zero warnings. Its fixture exercises seven water bars (including a zero) and a three-day line with a threshold. The next physical check is the 0.2.0 update on an installed display, including PV, gas, house consumption and the grid units. [Validation run](https://github.com/Jabbada-x/tessera-utility-stats/actions/runs/46128057681)

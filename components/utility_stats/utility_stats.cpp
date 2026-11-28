@@ -1,5 +1,6 @@
 #include "utility_stats.h"
 #include "meters.h"
+#include <cmath>
 #include <cstdio>
 #include <ctime>
 #include <string>
@@ -265,10 +266,15 @@ class DailyTile : public tessera::Tile {
         bool inside = !curve_ && h >= line + ui::px(3);
         auto ink = theme::INK;
         if (inside) {
-          int fill = lv_color_luminance(ui::tone_color(tone,theme::ACCENT));
-          int dark = lv_color_luminance(ui::color(theme::INK));
-          int light = lv_color_luminance(ui::color(theme::CARD));
-          if (std::abs(light-fill) > std::abs(dark-fill)) ink = theme::CARD;
+          const auto fill = lv_obj_get_style_bg_color(bars_[i], LV_PART_MAIN);
+          auto linear = [](uint8_t channel) {
+            double value = channel / 255.0;
+            return value <= 0.04045 ? value / 12.92 : std::pow((value + 0.055) / 1.055, 2.4);
+          };
+          double luminance = 0.2126 * linear(fill.red) + 0.7152 * linear(fill.green) + 0.0722 * linear(fill.blue);
+          // Pick whichever gives the larger WCAG contrast ratio against the bar.
+          ink = (luminance + 0.05) / 0.05 >= 1.05 / (luminance + 0.05)
+                    ? theme::CAMERA_PAGE : theme::ON_ACCENT;
         }
         ui::set_color(labels_[i], ink);
         auto container = inside ? bars_[i] : parent_;

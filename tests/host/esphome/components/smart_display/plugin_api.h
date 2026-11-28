@@ -14,7 +14,7 @@ inline void lv_obj_set_size(lv_obj_t *o,int w,int h){o->w=w;o->h=h;}
 inline void lv_obj_set_pos(lv_obj_t *o,int x,int y){o->x=x;o->y=y;}
 inline void lv_obj_clear_flag(lv_obj_t *o,int){o->hidden=false;}
 inline void lv_obj_add_flag(lv_obj_t *o,int){o->hidden=true;}
-namespace theme { enum Role {INK,MUTED,ACCENT,CARD}; }
+namespace theme { enum Role {INK,MUTED,ACCENT,CARD,CAMERA_PAGE,ON_ACCENT}; }
 namespace tessera {
 using Text=std::string;
 enum class Font {VALUE,HEADLINE,TITLE,BODY};
@@ -59,8 +59,9 @@ constexpr int LV_TEXT_ALIGN_CENTER=0, LV_OBJ_FLAG_CLICKABLE=2;
 namespace tessera { inline lv_point_precise_t tap_point(){return {0,0};} }
 namespace tessera::ui { inline int tone_color(Tone,theme::Role){return 0;} }
 
-inline int lv_color_luminance(int color){return color;}
-namespace tessera::ui { inline int color(theme::Role r){return int(r);} }
+constexpr int LV_PART_MAIN=0;
+struct lv_color_t { uint8_t red, green, blue; };
+inline lv_color_t lv_obj_get_style_bg_color(lv_obj_t*,int){return {0,159,227};}
 
 inline lv_obj_t *lv_obj_get_parent(lv_obj_t *o){return o->parent;}
 inline void lv_obj_set_parent(lv_obj_t *o,lv_obj_t *p){o->parent=p;}
